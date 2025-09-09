@@ -1,0 +1,180 @@
+<div class="card p-8">
+    <p-toast></p-toast>
+    <p-confirmDialog></p-confirmDialog>
+    
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-4">
+            <h2 class="text-2xl font-bold text-gray-800">Gestión de Ventas</h2>
+            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                {{ventas.length}} venta{{ventas.length !== 1 ? 's' : ''}}
+            </span>
+        </div>
+        <button
+            pButton
+            type="button"
+            class="p-button p-component bg-primary text-white"
+            icon="pi pi-plus"
+            label="Nueva Venta"
+            [routerLink]="['/ventas/new']"
+        >
+        </button>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-blue-50 p-4 rounded-lg">
+            <div class="flex items-center">
+                <i class="pi pi-shopping-cart text-blue-600 text-2xl mr-3"></i>
+                <div>
+                    <p class="text-sm text-blue-600 font-medium">Total Ventas</p>
+                    <p class="text-2xl font-bold text-blue-800">{{estadisticas.total}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-green-50 p-4 rounded-lg">
+            <div class="flex items-center">
+                <i class="pi pi-check-circle text-green-600 text-2xl mr-3"></i>
+                <div>
+                    <p class="text-sm text-green-600 font-medium">Completadas</p>
+                    <p class="text-2xl font-bold text-green-800">{{estadisticas.completadas}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-yellow-50 p-4 rounded-lg">
+            <div class="flex items-center">
+                <i class="pi pi-clock text-yellow-600 text-2xl mr-3"></i>
+                <div>
+                    <p class="text-sm text-yellow-600 font-medium">Pendientes</p>
+                    <p class="text-2xl font-bold text-yellow-800">{{estadisticas.pendientes}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-lg">
+            <div class="flex items-center">
+                <i class="pi pi-euro text-purple-600 text-2xl mr-3"></i>
+                <div>
+                    <p class="text-sm text-purple-600 font-medium">Total €</p>
+                    <p class="text-2xl font-bold text-purple-800">{{formatPrice(estadisticas.totalVentas)}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="flex gap-4 items-center">
+            <div class="flex-1">
+                <input 
+                    pInputText 
+                    placeholder="Buscar por cliente o ID de venta..." 
+                    class="w-full"
+                    [(ngModel)]="searchTerm"
+                    (input)="filterVentas()"
+                />
+            </div>
+            <button
+                pButton
+                type="button"
+                class="p-button p-button-outlined"
+                icon="pi pi-filter"
+                label="Filtros"
+                (click)="showFilters = !showFilters"
+            ></button>
+        </div>
+        
+        <div *ngIf="showFilters" class="mt-4 p-4 bg-gray-50 rounded">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Estado</label>
+                    <select [(ngModel)]="estadoFilter" (change)="filterVentas()" class="w-full p-2 border rounded">
+                        <option value="">Todos</option>
+                        <option value="COMPLETADA">Completadas</option>
+                        <option value="PENDIENTE">Pendientes</option>
+                        <option value="CANCELADA">Canceladas</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button
+                        pButton
+                        type="button"
+                        class="p-button p-button-secondary"
+                        icon="pi pi-times"
+                        label="Limpiar"
+                        (click)="clearFilters()"
+                    ></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p-table [value]="filteredVentas" stripedRows [tableStyle]="{'min-width': '70rem'}">
+        <ng-template #header>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-venta>
+            <tr>
+                <td class="font-mono text-sm">#{{venta.id}}</td>
+                <td class="font-semibold">{{venta.clienteNombre}}</td>
+                <td class="text-sm text-gray-600">{{venta.fechaVenta | date:'dd/MM/yyyy HH:mm'}}</td>
+                <td>
+                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs font-medium">
+                        {{venta.items.length}} producto{{venta.items.length !== 1 ? 's' : ''}}
+                    </span>
+                </td>
+                <td class="font-mono font-semibold text-green-600">{{formatPrice(venta.total)}}</td>
+                <td>
+                    <span 
+                        class="px-2 py-1 rounded-full text-xs font-medium"
+                        [class]="getEstadoClass(venta.estado)"
+                    >
+                        <i class="pi" [class]="getEstadoIcon(venta.estado)"></i>
+                        {{venta.estado}}
+                    </span>
+                </td>
+                <td>
+                    <div class="flex gap-2">
+                        <button
+                            pButton
+                            type="button"
+                            class="p-button p-button-sm p-button-info"
+                            icon="pi pi-eye"
+                            pTooltip="Ver detalles"
+                        ></button>
+                        <button
+                            pButton
+                            type="button"
+                            class="p-button p-button-sm p-button-warning"
+                            icon="pi pi-pencil"
+                            (click)="editVenta(venta.id)"
+                            pTooltip="Editar venta"
+                        ></button>
+                        <button
+                            pButton
+                            type="button"
+                            class="p-button p-button-sm p-button-danger"
+                            icon="pi pi-trash"
+                            (click)="deleteVenta(venta.id)"
+                            pTooltip="Eliminar venta"
+                        ></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="7" class="text-center py-8 text-gray-500">
+                    <i class="pi pi-search text-4xl mb-4 block"></i>
+                    <p class="text-lg">No se encontraron ventas</p>
+                    <p class="text-sm">Intenta ajustar los filtros de búsqueda</p>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

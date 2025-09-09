@@ -1,5 +1,14 @@
 <div class="card p-8">
-    <div class="flex justify-end">
+    <p-toast></p-toast>
+    <p-confirmDialog></p-confirmDialog>
+    
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-4">
+            <h2 class="text-2xl font-bold text-gray-800">Gestión de Clientes</h2>
+            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                {{clients.length}} cliente{{clients.length !== 1 ? 's' : ''}}
+            </span>
+        </div>
         <button
             pButton
             type="button"
@@ -8,9 +17,54 @@
             label="Nuevo Cliente"
             [routerLink]="['/clients/new']"
         >
-    </button>
+        </button>
     </div>
-    <p-table [value]="clients" stripedRows [tableStyle]="{'min-width': '50rem'}">
+
+    <div class="mb-4">
+        <div class="flex gap-4 items-center">
+            <div class="flex-1">
+                <input 
+                    pInputText 
+                    placeholder="Buscar por nombre, email o teléfono..." 
+                    class="w-full"
+                    [(ngModel)]="searchTerm"
+                    (input)="filterClients()"
+                />
+            </div>
+            <button
+                pButton
+                type="button"
+                class="p-button p-button-outlined"
+                icon="pi pi-filter"
+                label="Filtros"
+                (click)="showFilters = !showFilters"
+            ></button>
+        </div>
+        
+        <div *ngIf="showFilters" class="mt-4 p-4 bg-gray-50 rounded">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Estado</label>
+                    <select [(ngModel)]="statusFilter" (change)="filterClients()" class="w-full p-2 border rounded">
+                        <option value="">Todos</option>
+                        <option value="ACTIVE">Activos</option>
+                        <option value="INACTIVE">Inactivos</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button
+                        pButton
+                        type="button"
+                        class="p-button p-button-secondary"
+                        icon="pi pi-times"
+                        label="Limpiar"
+                        (click)="clearFilters()"
+                    ></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p-table [value]="filteredClients" stripedRows [tableStyle]="{'min-width': '50rem'}">
         <ng-template #header>
             <tr>
                 <th>Id</th>
@@ -19,16 +73,54 @@
                 <th>Teléfono</th>
                 <th>Email</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
         </ng-template>
         <ng-template #body let-client>
             <tr>
-                <td>{{client.id}}</td>
-                <td>{{client.name}}</td>
-                <td>{{client.address}}</td>
-                <td>{{client.phone}}</td>
-                <td>{{client.email}}</td>
-                <td>{{client.status}}</td>
+                <td class="font-mono text-sm">{{client.id}}</td>
+                <td class="font-semibold">{{client.name}}</td>
+                <td class="text-gray-600">{{client.address}}</td>
+                <td class="font-mono">{{client.phone}}</td>
+                <td class="text-blue-600">{{client.email}}</td>
+                <td>
+                    <span 
+                        class="px-2 py-1 rounded-full text-xs font-medium"
+                        [class]="client.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                    >
+                        <i class="pi" [class]="client.status === 'ACTIVE' ? 'pi-check-circle' : 'pi-times-circle'"></i>
+                        {{client.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}}
+                    </span>
+                </td>
+                <td>
+                    <div class="flex gap-2">
+                        <button
+                            pButton
+                            type="button"
+                            class="p-button p-button-sm p-button-warning"
+                            icon="pi pi-pencil"
+                            (click)="editClient(client.id)"
+                            pTooltip="Editar cliente"
+                        ></button>
+                        <button
+                            pButton
+                            type="button"
+                            class="p-button p-button-sm p-button-danger"
+                            icon="pi pi-trash"
+                            (click)="deleteClient(client.id)"
+                            pTooltip="Eliminar cliente"
+                        ></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="7" class="text-center py-8 text-gray-500">
+                    <i class="pi pi-search text-4xl mb-4 block"></i>
+                    <p class="text-lg">No se encontraron clientes</p>
+                    <p class="text-sm">Intenta ajustar los filtros de búsqueda</p>
+                </td>
             </tr>
         </ng-template>
     </p-table>

@@ -5,19 +5,23 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ClientService } from '../../../services/client.service';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-create',
-  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule],
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, ToastModule],
   templateUrl: './create.html',
-  styleUrl: './create.css'
+  styleUrl: './create.css',
+  providers: [MessageService]
 })
 export class Create {
   form;
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private clientService: ClientService
+    private clientService: ClientService,
+    private messageService: MessageService
   ) {
     this.form = this.fb.group({
       name: ['', Validators.required],
@@ -40,7 +44,14 @@ export class Create {
         password: value.password ?? '',
         status: value.status === 'ACTIVE' || value.status === 'INACTIVE' ? value.status : 'ACTIVE'
       });
-      this.router.navigate(['/clients']);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Cliente creado correctamente'
+      });
+      setTimeout(() => {
+        this.router.navigate(['/clients']);
+      }, 1000);
     }
   }
 
